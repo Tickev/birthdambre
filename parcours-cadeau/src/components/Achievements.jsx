@@ -70,6 +70,7 @@ const ACHIEVEMENT_LIST = [
 export default function Achievements() {
     const { achievements } = useContext(GameContext);
     const [isOpen, setIsOpen] = useState(false);
+    const [isVideoOpen, setIsVideoOpen] = useState(false);
     const [toastQueue, setToastQueue] = useState([]);
     const prevAchievements = useRef(achievements);
 
@@ -197,28 +198,74 @@ export default function Achievements() {
                                 {/* Special Ultimate Reward */}
                                 <div className={`flex items-center p-3 sm:p-4 rounded-xl border-2 transition-all mt-4 ${allUnlocked ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-300 shadow-md' : 'bg-slate-50 border-slate-200 grayscale opacity-60'}`}>
                                     <div className="text-3xl sm:text-4xl mr-4 filter drop-shadow-sm">
-                                        💌
+                                        🎁
                                     </div>
                                     <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                         <div>
                                             <h3 className={`font-bold text-base sm:text-lg leading-tight mb-0.5 ${allUnlocked ? 'text-blue-800' : 'text-slate-500'}`}>
-                                                La Lettre Secrète
+                                                La Surprise Secrète
                                             </h3>
                                             <p className="text-xs sm:text-sm text-slate-500">
-                                                {allUnlocked ? "Tu as tout trouvé ! Voici ma lettre rien que pour toi." : <span className="italic text-slate-400">Débloque tous les succès pour pouvoir la lire...</span>}
+                                                {allUnlocked ? "Tu as tout trouvé ! Voici ta surprise en vidéo." : <span className="italic text-slate-400">Débloque tous les succès pour pouvoir la visionner...</span>}
                                             </p>
                                         </div>
-                                        <a
-                                            href={allUnlocked ? "/lettre.pdf" : "#"}
-                                            target={allUnlocked ? "_blank" : "_self"}
-                                            rel="noopener noreferrer"
-                                            onClick={(e) => { if (!allUnlocked) e.preventDefault(); }}
-                                            className={`whitespace-nowrap inline-flex justify-center px-4 py-2 font-bold text-sm rounded-lg transition-colors ${allUnlocked ? 'bg-blue-600 text-white hover:bg-blue-700 hover:scale-105 active:scale-95 shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                                        <button
+                                            onClick={() => {
+                                                if (allUnlocked) {
+                                                    setIsVideoOpen(true);
+                                                }
+                                            }}
+                                            disabled={!allUnlocked}
+                                            className={`whitespace-nowrap inline-flex justify-center px-4 py-2 font-bold text-sm rounded-lg transition-all ${allUnlocked ? 'bg-blue-600 text-white hover:bg-blue-700 hover:scale-105 active:scale-95 shadow-sm cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
                                         >
-                                            {allUnlocked ? "Ouvrir le PDF" : "🔒 Accès bloqué"}
-                                        </a>
+                                            {allUnlocked ? "Regarder la Vidéo" : "🔒 Accès bloqué"}
+                                        </button>
                                     </div>
                                 </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Video Modal */}
+            <AnimatePresence>
+                {isVideoOpen && (
+                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+                        {/* Backdrop */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsVideoOpen(false)}
+                            className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+                        />
+
+                        {/* Video Content */}
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            className="bg-black border border-slate-800 rounded-3xl shadow-2xl w-full max-w-4xl relative z-10 overflow-hidden flex flex-col"
+                        >
+                            {/* Close Button overlayed on top right */}
+                            <button
+                                onClick={() => setIsVideoOpen(false)}
+                                className="absolute top-4 right-4 z-20 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 transition-all hover:scale-105 cursor-pointer"
+                            >
+                                <X size={24} />
+                            </button>
+
+                            {/* Responsive Video Container */}
+                            <div className="aspect-video w-full">
+                                <iframe
+                                    className="w-full h-full"
+                                    src="https://www.youtube.com/embed/A_mvCwNsQJE?autoplay=1"
+                                    title="Secret Video"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowFullScreen
+                                ></iframe>
                             </div>
                         </motion.div>
                     </div>
